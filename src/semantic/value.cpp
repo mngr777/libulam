@@ -1,3 +1,4 @@
+#include "libulam/semantic/value/flags.hpp"
 #include <libulam/assert.hpp>
 #include <libulam/semantic/type/class.hpp>
 #include <libulam/semantic/value.hpp>
@@ -28,8 +29,8 @@ LValue::LValue(): Base{std::monostate{}} {}
 
 LValue::LValue(Ref<Var> var, value::flags_t flags):
     Base{var},
-    _flags{
-        (value::flags_t)(flags | (value::IsConsteval * var->is_consteval()))} {
+    _flags{flags} {
+    toggle_flag(_flags, value::IsConsteval, var->is_consteval());
     ulam_assert((_flags | value::LValueFlags) == value::LValueFlags);
 }
 
@@ -260,8 +261,8 @@ LValue RValue::atom_of() {
 LValue RValue::array_access(array_idx_t idx, bool is_consteval_idx) {
     return accept(
         [&](DataPtr& data) {
-            value::flags_t flags =
-                value::IsConsteval * (is_consteval() && is_consteval_idx);
+            value::flags_t flags = value::NoFlags;
+            toggle_flag(flags, value::IsConsteval, is_consteval() && is_consteval_idx);
             return LValue::make(data->array_item(idx), flags);
         },
         [&](std::monostate) {
