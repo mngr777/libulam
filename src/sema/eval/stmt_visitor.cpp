@@ -1,3 +1,4 @@
+#include "libulam/sema/eval/flags.hpp"
 #include <libulam/assert.hpp>
 #include <libulam/sema/eval/env.hpp>
 #include <libulam/sema/eval/except.hpp>
@@ -122,13 +123,15 @@ void EvalStmtVisitor::visit(Ref<ast::For> node) {
 
 void EvalStmtVisitor::visit(Ref<ast::Return> node) {
     debug() << __FUNCTION__ << " Return\n";
-    throw EvalExceptReturn(node, ret_res(node));
+    if (!has_flag(eval::NoExec))
+        throw EvalExceptReturn(node, ret_res(node));
 }
 
 void EvalStmtVisitor::visit(Ref<ast::Break> node) {
     debug() << __FUNCTION__ << " Break\n";
     if (scope()->in(scope::Break)) {
-        throw EvalExceptBreak();
+        if (!has_flag(eval::NoExec))
+            throw EvalExceptBreak();
     } else {
         diag().error(node, "unexpected break");
     }
@@ -137,7 +140,8 @@ void EvalStmtVisitor::visit(Ref<ast::Break> node) {
 void EvalStmtVisitor::visit(Ref<ast::Continue> node) {
     debug() << __FUNCTION__ << " Continue\n";
     if (scope()->in(scope::Continue)) {
-        throw EvalExceptContinue();
+        if (!has_flag(eval::NoExec))
+            throw EvalExceptContinue();
     } else {
         diag().error(node, "unexpected continue");
     }
