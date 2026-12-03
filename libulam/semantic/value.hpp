@@ -37,6 +37,9 @@ public:
 
     LValue();
 
+    LValue(const LValue&) = default;
+    LValue& operator=(const LValue&) = default;
+
 private:
     LValue(Ref<Var> var, value::flags_t flags);
 
