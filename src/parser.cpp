@@ -1073,7 +1073,8 @@ Ptr<ast::Stmt> Parser::parse_stmt_type() {
     if (_tok.is(tok::Period)) {
         consume();
         auto expr = parse_class_const_or_type_op_rest(std::move(type_name));
-        return tree<ast::ExprStmt>(std::move(expr));
+        auto loc_id = expr->loc_id();
+        return tree_at<ast::ExprStmt>(loc_id, std::move(expr));
     } else if (_tok.in(tok::Ident, tok::Amp)) {
         // [&] first name
         bool first_is_ref = parse_is_ref();
@@ -1098,7 +1099,8 @@ Ptr<ast::ExprStmt> Parser::parse_expr_stmt() {
         panic(tok::Semicol);
         consume_if(tok::Semicol);
     }
-    return tree<ast::ExprStmt>(std::move(expr));
+    auto loc_id = expr->loc_id();
+    return tree_at<ast::ExprStmt>(loc_id, std::move(expr));
 }
 
 Ptr<ast::If> Parser::parse_if() {
@@ -1170,8 +1172,10 @@ Ptr<ast::For> Parser::parse_for() {
     Ptr<ast::ExprStmt> upd;
     if (!_tok.is(tok::ParenR)) {
         auto expr = parse_expr();
-        if (expr)
-            upd = tree<ast::ExprStmt>(std::move(expr));
+        if (expr) {
+            auto loc_id = expr->loc_id();
+            upd = tree_at<ast::ExprStmt>(loc_id, std::move(expr));
+        }
         ok = ok && upd;
     }
 
