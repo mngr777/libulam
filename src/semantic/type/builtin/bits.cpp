@@ -33,7 +33,7 @@ RValue BitsType::construct(Bits&& bits, value::flags_t rval_flags) {
 bool BitsType::is_castable_to(
     Ref<const Type> type, const Value& value, bool expl) const {
     if (type->is_class())
-        return expl && type->bitsize();
+        return expl && (type->bitsize() <= bitsize());
     return _PrimType::is_castable_to(type, value, expl);
 }
 
@@ -230,9 +230,9 @@ bool BitsType::is_castable_to_prim(Ref<const PrimType> type, bool expl) const {
     case UnaryId:
         return expl;
     case BitsId:
-        return expl || type->bitsize() >= bitsize();
+        return expl || (type->bitsize() >= bitsize());
     case AtomId:
-        return expl && bitsize() == ULAM_ATOM_SIZE;
+        return expl && (bitsize() == ULAM_ATOM_SIZE);
     case StringId:
         return false;
     case FunId:
@@ -270,7 +270,7 @@ bool BitsType::is_impl_castable_to_prim(
     if (!type->is(BitsId))
         return is_castable_to_prim(type, false);
     ulam_assert(type->bitsize() != bitsize());
-    if (type->bitsize() < bitsize())
+    if (type->bitsize() >= bitsize())
         return true;
     if (!val.has_rvalue() || type->bitsize() > 64)
         return false;
