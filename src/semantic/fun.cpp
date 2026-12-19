@@ -252,7 +252,9 @@ void FunSet::add(Ref<Fun> fun) {
 
 void FunSet::init_map(Diag& diag, UniqStrPool& str_pool) {
     // debug() << __FUNCTION__ << "\n";
-    ulam_assert(!_map.has_value());
+    if (_map.has_value())
+        return;
+
     _map.emplace();
 
     // group funs by param types (hopefully one per group)

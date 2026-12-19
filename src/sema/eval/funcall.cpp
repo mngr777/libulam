@@ -1,9 +1,11 @@
+#include "libulam/sema/expr_error.hpp"
 #include <libulam/ast/nodes/module.hpp>
 #include <libulam/sema/eval/cast.hpp>
 #include <libulam/sema/eval/env.hpp>
 #include <libulam/sema/eval/except.hpp>
 #include <libulam/sema/eval/flags.hpp>
 #include <libulam/sema/eval/funcall.hpp>
+#include <libulam/sema/resolver.hpp>
 #include <libulam/semantic/type/builtin/void.hpp>
 #include <libulam/semantic/utils/strf.hpp>
 #include <libulam/semantic/value/bound_fun_set.hpp>
@@ -218,6 +220,9 @@ std::pair<FunSet::Matches, ExprError> EvalFuncall::find_match(
     Ref<FunSet> fset,
     Ref<Class> dyn_cls,
     const TypedValueRefList& args) {
+
+    if (!env().resolver(true).resolve(fset))
+        return {{}, ExprError::UnresolvableFunSet};
 
     auto error = ExprError::Ok;
     auto match_res = fset->find_match(dyn_cls, args);

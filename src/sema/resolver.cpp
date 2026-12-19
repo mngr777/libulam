@@ -210,6 +210,9 @@ bool Resolver::resolve(Ref<FunSet> fset) {
 
     bool is_resolved = true;
     for (auto fun : *fset) {
+        if (fun->is_ready())
+            continue;
+
         is_resolved = resolve(fun) && is_resolved;
 
         // conversion to Int?
@@ -230,7 +233,7 @@ bool Resolver::resolve(Ref<FunSet> fset) {
                 is_conv = false;
             }
             if (is_conv)
-                fun->cls()->add_conv(fun);
+                fset->cls()->add_conv(fun);
         }
     }
     if (is_resolved)
