@@ -276,7 +276,9 @@ bool IntType::is_impl_castable_to_prim(
         return int_val >= 0 &&
                utils::bitsize((Unsigned)int_val) <= type->bitsize();
     case BitsId:
-        return utils::bitsize(int_val) <= type->bitsize();
+        return utils::bitsize(int_val) <= type->bitsize() ||
+               (int_val > 0 &&
+                utils::bitsize((Unsigned)int_val) <= type->bitsize());
     case UnaryId:
         return int_val >= 0 && (Unsigned)int_val <= type->bitsize();
     default:
