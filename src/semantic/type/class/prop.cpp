@@ -17,7 +17,7 @@ void Prop::store(DataPtr obj, RValue&& rval) const {
     type()->canon()->store(obj->bits(), off, std::move(rval));
 }
 
-bitsize_t Prop::data_off_in(Ref<Class> derived) const {
+bitsize_t Prop::data_off_in(Ref<const Class> derived) const {
     auto off = data_off();
     if (derived != cls())
         off += derived->base_off(cls());

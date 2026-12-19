@@ -17,7 +17,7 @@ public:
     RValue load(DataPtr obj) const;
     void store(DataPtr obj, RValue&& rval) const;
 
-    bitsize_t data_off_in(Ref<Class> derived) const;
+    bitsize_t data_off_in(Ref<const Class> derived) const;
     bitsize_t data_off_in(DataPtr obj) const;
 
     bool has_data_off() const { return _data_off != NoBitsize; }
